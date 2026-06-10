@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>vSaas — Docs</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #ffffff;
+      color: #111111;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+
+    .navbar {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 35%;
+      background: rgba(245,245,245,0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #e5e7eb;
+      border-radius: 999px;
+      padding: 13px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    .navbar-brand {
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: #111;
+      letter-spacing: -0.5px;
+      margin-right: 16px;
+    }
+
+    .navbar-links { display: flex; align-items: center; gap: 16px; }
+
+    .hamburger {
+      display: none;
+      width: 28px;
+      height: 28px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #111;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .mobile-nav {
+      display: none;
+    }
+
+    .navbar-link {
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: #555;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .navbar-link:hover { color: #111; }
+    .navbar-link.active-green { color: #16a34a; }
+
+    .kbd-badge {
+      font-size: 0.9rem;
+      background: #e5e7eb;
+      color: #444;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .kbd-badge:hover { background: #d1d5db; }
+
+    /* ── Search Modal ── */
+    .search-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 15vh;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .search-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .search-modal {
+      width: 560px;
+      max-width: 90vw;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.25);
+      overflow: hidden;
+      transform: scale(0.96) translateY(-8px);
+      transition: transform 0.2s ease;
+    }
+    .search-overlay.open .search-modal {
+      transform: scale(1) translateY(0);
+    }
+    .search-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .search-input-wrap svg { flex-shrink: 0; }
+    .search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 1rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      color: #111;
+      background: transparent;
+    }
+    .search-input::placeholder { color: #9ca3af; }
+    .search-results {
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 6px;
+    }
+    .search-results::-webkit-scrollbar { width: 4px; }
+    .search-results::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 4px; }
+    .search-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .search-item:hover, .search-item.highlighted {
+      background: #f5f5f5;
+    }
+    .search-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #111;
+    }
+    .search-item-left .section-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: #f0f0f0;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .search-item kbd {
+      font-size: 0.7rem;
+      color: #9ca3af;
+      background: #f0f0f0;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .page-wrapper {
+      display: flex;
+      min-height: 100vh;
+      padding-top: 80px;
+    }
+
+    .left-nav {
+      position: fixed;
+      top: 80px;
+      left: 0;
+      width: 560px;
+      height: calc(100vh - 80px);
+      overflow-y: auto;
+      padding: 24px 24px 40px 32px;
+    }
+
+    .left-nav::-webkit-scrollbar { width: 0; }
+
+    .left-nav {
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 24px, black calc(100% - 80px), transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, black 24px, black calc(100% - 80px), transparent 100%);
+    }
+
+    .nav-section-label {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #111;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+      margin-top: 24px;
+    }
+
+    .nav-section-label:first-child { margin-top: 0; }
+
+    .nav-link-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: -6px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 3rem;
+      font-weight: 600;
+      letter-spacing: -0.05em;
+      color: #1a1a1a;
+      text-decoration: none;
+      padding: 4px 0;
+      transition: color 0.18s ease;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: #16a34a;
+    }
+
+    .nav-arrow {
+      display: none;
+    }
+
+    .nav-link {
+      cursor: pointer;
+    }
+
+    /* ── Custom Cursor ── */
+    .custom-cursor {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      width: 40px;
+      height: 40px;
+      opacity: 0;
+      scale: 0.4;
+      transform: translate(-50%, -50%);
+      will-change: transform, opacity;
+    }
+
+    .custom-cursor svg circle {
+      stroke-width: 1.5;
+    }
+    .custom-cursor svg path {
+      stroke-width: 2;
+    }
+
+    .nav-link.muted {
+      color: #111;
+    }
+    .nav-link.muted:hover, .nav-link.muted.active {
+      color: #16a34a;
+    }
+
+    .main-content {
+      flex: 1;
+      margin-left: 400px;
+      margin-right: 260px;
+      padding: 32px 64px 80px 64px;
+      min-width: 0;
+    }
+
+    .right-sidebar {
+      position: fixed;
+      top: 80px;
+      right: 0;
+      width: 260px;
+      height: calc(100vh - 80px);
+      overflow-y: auto;
+      padding: 24px 24px 40px 16px;
+    }
+
+    .toc-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+
+    .toc-link {
+      display: block;
+      font-size: 0.875rem;
+      color: #374151;
+      text-decoration: none;
+      padding: 3px 0;
+      transition: color 0.15s;
+      cursor: pointer;
+    }
+    .toc-link:first-of-type { font-weight: 700; color: #111; }
+    .toc-link:hover { color: #16a34a; }
+
+    .cta-card {
+      margin-top: 28px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .cta-preview {
+      background: #f3f4f6;
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .cta-preview-inner { width: 80%; }
+
+    .cta-bar {
+      height: 8px;
+      background: #d1d5db;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+    .cta-bar.short { width: 60%; }
+    .cta-bar.long  { width: 100%; }
+    .cta-bar.med   { width: 80%; }
+
+    .cta-body {
+      padding: 14px;
+      background: #fff;
+      border-top: 1.5px solid #e5e7eb;
+    }
+
+    .cta-btn {
+      width: 100%;
+      padding: 10px 0;
+      background: #16a34a;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.875rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 10px;
+      display: block;
+      text-decoration: none;
+    }
+    .cta-btn:hover {
+      background: #15803d;
+      transform: translateY(-1px);
+    }
+
+    .doc-section {
+      margin-bottom: 56px;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    .section-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #16a34a;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .section-title {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #111;
+      letter-spacing: -0.5px;
+      margin-bottom: 20px;
+    }
+
+    .doc-image-block {
+      width: 100%;
+      aspect-ratio: 16/8;
+      background: #111;
+      border-radius: 14px;
+      margin-bottom: 24px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: none;
+    }
+
+    .doc-image-block img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 14px;
+    }
+
+    .img-placeholder-label {
+      color: #555;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .doc-heading {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 8px;
+      margin-top: 28px;
+    }
+
+    .doc-para {
+      font-size: 0.925rem;
+      color: #444;
+      line-height: 1.75;
+      margin-bottom: 10px;
+    }
+
+    .doc-para + .doc-para { margin-top: -2px; }
+
+    .stripe-block { margin-top: 18px; }
+
+    .stripe {
+      height: 14px;
+      background: #111;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+    .stripe.heading { height: 18px; width: 55%; background: #111; }
+    .stripe.full    { width: 100%; }
+    .stripe.wide    { width: 95%; }
+    .stripe.mid     { width: 72%; }
+    .stripe.short   { width: 50%; }
+    .stripe.xshort  { width: 30%; }
+    .stripe.gray    { background: #9ca3af; }
+
+    .doc-divider {
+      border: none;
+      border-top: 1px solid #f0f0f0;
+      margin: 40px 0;
+    }
+
+    code {
+      background: #f3f4f6;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.85em;
+      font-family: 'Courier New', monospace;
+      color: #16a34a;
+    }
+
+    @media (max-width: 1100px) {
+      .right-sidebar { display: none; }
+      .main-content  { margin-right: 0; padding: 32px 48px; }
+    }
+    @media (max-width: 768px) {
+      .navbar {
+        width: 92%;
+        padding: 10px 16px;
+        flex-wrap: wrap;
+        border-radius: 999px;
+      }
+      .navbar.open { border-radius: 24px; }
+      .navbar .navbar-brand { order: 1; }
+      .navbar .hamburger { order: 2; }
+      .navbar .navbar-links {
+        display: none !important;
+      }
+      .navbar .mobile-nav {
+        display: none;
+        order: 3;
+        width: 100%;
+        flex-direction: column;
+        gap: 2px;
+        padding: 12px 0 8px;
+        margin-top: 8px;
+        border-top: 1px solid #e5e7eb;
+        max-height: calc(100dvh - 100px);
+        overflow-y: auto;
+      }
+      .navbar.open .mobile-nav { display: flex; }
+      .mobile-nav-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #9ca3af;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 12px 0 4px;
+      }
+      .mobile-nav-label:first-of-type { padding-top: 0; }
+      .mobile-nav-divider {
+        border: none;
+        border-top: 1px solid #e5e7eb;
+        margin: 8px 0;
+      }
+      .mobile-side-link { font-size: 1.5rem !important; font-weight: 600 !important; padding: 4px 0 !important; }
+      .navbar-link { font-size: 1.1rem; font-weight: 800; padding: 10px 0; width: 100%; }
+      .navbar-brand { font-size: 1.1rem; }
+      .hamburger { display: block; }
+      .kbd-badge { display: none; }
+      .left-nav { display: none; }
+      .main-content { margin-left: 0; padding: 24px 20px; }
+      .section-title { font-size: 1.5rem; }
+      .doc-heading { font-size: 1rem; }
+      .doc-para { font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar" id="topnav">
+    <span class="navbar-brand">vSaas</span>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M3 12H21M3 6H21M9 18H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <div class="navbar-links" id="navLinks">
+      <a href="home.html" class="navbar-link">Home</a>
+      <a href="#" class="navbar-link">Pricing</a>
+      <a href="index.html" class="navbar-link active-green">Docs</a>
+      <span class="kbd-badge">Ctrl+k</span>
+    </div>
+    <div class="mobile-nav" id="mobileNav">
+      <p class="mobile-nav-label">Menu</p>
+      <a href="home.html" class="navbar-link">Home</a>
+      <a href="#" class="navbar-link">Pricing</a>
+      <a href="index.html" class="navbar-link active-green">Docs</a>
+      <hr class="mobile-nav-divider" />
+      <p class="mobile-nav-label">Get Started</p>
+      <a href="#installation" class="navbar-link mobile-side-link" data-target="installation">Installation</a>
+      <p class="mobile-nav-label">Products</p>
+      <a href="#products-create" class="navbar-link mobile-side-link" data-target="products-create">Create</a>
+      <a href="#products-update" class="navbar-link mobile-side-link" data-target="products-update">Update</a>
+      <a href="#products-search" class="navbar-link mobile-side-link" data-target="products-search">Search &amp; filters</a>
+      <a href="#products-delete" class="navbar-link mobile-side-link" data-target="products-delete">Delete</a>
+      <p class="mobile-nav-label">Purchase</p>
+      <a href="#purchase-create" class="navbar-link mobile-side-link" data-target="purchase-create">Create</a>
+      <a href="#purchase-update" class="navbar-link mobile-side-link" data-target="purchase-update">Update</a>
+      <a href="#purchase-search" class="navbar-link mobile-side-link" data-target="purchase-search">Search &amp; filters</a>
+      <a href="#purchase-delete" class="navbar-link mobile-side-link" data-target="purchase-delete">Delete</a>
+      <p class="mobile-nav-label">Suppliers</p>
+      <a href="#suppliers-create" class="navbar-link mobile-side-link" data-target="suppliers-create">Create</a>
+      <a href="#suppliers-update" class="navbar-link mobile-side-link" data-target="suppliers-update">Update</a>
+      <a href="#suppliers-search" class="navbar-link mobile-side-link" data-target="suppliers-search">Search &amp; filters</a>
+      <a href="#suppliers-delete" class="navbar-link mobile-side-link" data-target="suppliers-delete">Delete</a>
+    </div>
+  </nav>
+
+  <!-- Custom Cursor -->
+  <div class="custom-cursor" id="customCursor">
+    <svg id="cursorNav" viewBox="0 0 40 40" fill="none">
+      <circle cx="20" cy="20" r="17" stroke="#16a34a" stroke-width="1.5"/>
+      <path d="M13 27L27 13" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M13 13h14v14" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <svg id="cursorExpand" viewBox="0 0 40 40" fill="none" style="display:none">
+      <circle cx="20" cy="20" r="17" stroke="#16a34a" stroke-width="1.5"/>
+      <g stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(8,8)">
+        <path d="M3 21L21 3"/>
+        <path d="M3 21H9"/>
+        <path d="M3 21L3 15"/>
+        <path d="M21 3H15"/>
+        <path d="M21 3V9"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="page-wrapper">
+
+    <aside class="left-nav" id="leftNav">
+      <div class="nav-section-label">Get Started</div>
+      <div class="nav-link-wrap">
+        <button class="nav-link" data-target="installation">
+          Installation
+          <span class="nav-arrow">↗</span>
+        </button>
+      </div>
+
+      <div class="nav-section-label">Products</div>
+      <div class="nav-link-wrap">
+        <button class="nav-link" data-target="products-create">
+          Create
+          <span class="nav-arrow">↗</span>
+        </button>
+      </div>
+      <div class="nav-link-wrap">
+        <button class="nav-link" data-target="products-update">
+          Update
+          <span class="nav-arrow">↗</span>
+        </button>
+      </div>
+      <div class="nav-link-wrap">
+        <button class="nav-link active" data-target="products-search">
+          Search &amp; filters
+          <span class="nav-arrow">↗</span>
+        </button>
+      </div>
+      <div class="nav-link-wrap">
+        <button class="nav-link muted" data-target="products-delete">
+          Delete
+          <span class="nav-arrow">↗</span>
+        </button>
+      </div>
+
+      <div class="nav-section-label">Purchase</div>
+      <div class="nav-link-wrap">
+        <button class="nav-link" data-target="purchase-create">
+          Create
+          <span class="nav-arrow">↗</span>
+        </button>
+      </div>
+      <div class="nav-link-wrap">
+        <button class="nav-link" data-target="purchase-update">
+          Update
+          <span class="nav-arrow">↗</span>
+        </button>
+      </div>
+      <div class="nav-link-wrap">
+        <button class="nav-link" data-target="purchase-search">
+          Search &amp; filters
+          <span class="nav-arrow">↗</span>
+        </button>
+      </div>
+      <div class="nav-link-wrap">
+        <button class="nav-link muted" data-target="purchase-delete">
+          Delete
+          <span class="nav-arrow">↗</span>
+        </button>
+      </div>
+
+      <div class="nav-section-label">Suppliers</div>
+      <div class="nav-link-wrap">
+        <button class="nav-link" data-target="suppliers-create">
+          Create
+          <span class="nav-arrow">↗</span>
+        </button>
+      </div>
+      <div class="nav-link-wrap">
+        <button class="nav-link" data-target="suppliers-update">
+          Update
+          <span class="nav-arrow">↗</span>
+        </button>
+      </div>
+      <div class="nav-link-wrap">
+        <button class="nav-link muted" data-target="suppliers-search">
+          Search &amp; filters
+          <span class="nav-arrow">↗</span>
+        </button>
+      </div>
+      <div class="nav-link-wrap">
+        <button class="nav-link muted" data-target="suppliers-delete">
+          Delete
+          <span class="nav-arrow">↗</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section class="doc-section" id="installation">
+        <p class="section-eyebrow">Get started</p>
+        <h1 class="section-title">Installation</h1>
+        <div class="doc-image-block">
+          <span class="img-placeholder-label">[ Screenshot / Demo Video ]</span>
+        </div>
+        <h2 class="doc-heading">Quick setup</h2>
+        <p class="doc-para">
+          Get vSaas running in under two minutes. Install the package via npm, initialise your workspace, and you're live with full offline support and local-first sync.
+        </p>
+        <p class="doc-para">
+          Run <code>npm install @vsaas/core</code> inside your project directory. No global daemon required — the SDK boots on first import and handles everything in-process.
+        </p>
+        <h2 class="doc-heading">System requirements</h2>
+        <p class="doc-para">
+          Node 18 or later, any Chromium-based browser for the management UI, and at least 200 MB free disk space for the local SQLite store. Windows, macOS, and Linux are all fully supported.
+        </p>
+      </section>
+
+      <hr class="doc-divider" />
+
+      <section class="doc-section" id="products-create">
+        <p class="section-eyebrow">Products</p>
+        <h1 class="section-title">Create a Product</h1>
+        <div class="doc-image-block">
+          <span class="img-placeholder-label">[ Product Creation UI ]</span>
+        </div>
+        <h2 class="doc-heading">Adding your first product</h2>
+        <p class="doc-para">
+          Navigate to <code>Products → New</code> from the sidebar. Fill in the product name, SKU, price, and category. Batch details, expiry dates, and rack locations are optional but recommended for inventory-heavy workflows.
+        </p>
+        <p class="doc-para">
+          vSaas validates fields inline — a red border and helper text will appear before you can save if required fields are missing. Hit <code>Ctrl+S</code> at any point to save a draft.
+        </p>
+        <h2 class="doc-heading">Bulk import</h2>
+        <p class="doc-para">
+          Import products in bulk using a CSV or XLSX file. Download the template from the import screen, fill it in with your catalog, and drag-and-drop onto the upload zone. The importer shows a row-level diff before committing.
+        </p>
+      </section>
+
+      <hr class="doc-divider" />
+
+      <section class="doc-section" id="products-update">
+        <p class="section-eyebrow">Products</p>
+        <h1 class="section-title">Update a Product</h1>
+        <div class="doc-image-block">
+          <span class="img-placeholder-label">[ Product Edit Form ]</span>
+        </div>
+        <h2 class="doc-heading">Editing product details</h2>
+        <p class="doc-para">
+          Open any product from the list and click <code>Edit</code>. Every field is editable in place. Changes are autosaved to a draft every 30 seconds, so you won't lose work on a page refresh.
+        </p>
+        <p class="doc-para">
+          Price changes automatically create a timestamped audit entry, visible in the product's history tab. This is non-destructive — old prices are never deleted.
+        </p>
+      </section>
+
+      <hr class="doc-divider" />
+
+      <section class="doc-section" id="products-search">
+        <p class="section-eyebrow">Products</p>
+        <h1 class="section-title">Search &amp; Filters</h1>
+        <div class="doc-image-block">
+          <span class="img-placeholder-label">[ Search & Filter Panel ]</span>
+        </div>
+        <h2 class="doc-heading">Full-text product search</h2>
+        <p class="doc-para">
+          The search bar at the top of the products list supports full-text queries across name, SKU, manufacturer, and composition fields. Results update as you type with sub-50 ms latency even on catalogs with 50 000+ items.
+        </p>
+        <p class="doc-para">
+          Use <code>Ctrl+K</code> from anywhere in the app to open the global command palette and jump straight to any product by name.
+        </p>
+        <h2 class="doc-heading">Filter panel</h2>
+        <p class="doc-para">
+          Click the filter icon to open the side panel. Available filters include category, price range, stock level, expiry date window, and supplier. Multiple filters combine with AND logic by default; hold <code>Shift</code> while selecting to switch to OR.
+        </p>
+        <h2 class="doc-heading">Saved filter sets</h2>
+        <p class="doc-para">
+          Click <code>Save view</code> after applying filters to bookmark the current combination. Saved views appear in the left sidebar under <strong>My Views</strong> and can be shared with team members by copying the URL.
+        </p>
+      </section>
+
+      <hr class="doc-divider" />
+
+      <section class="doc-section" id="products-delete">
+        <p class="section-eyebrow">Products</p>
+        <h1 class="section-title">Delete a Product</h1>
+        <div class="doc-image-block">
+          <span class="img-placeholder-label">[ Delete Confirmation Dialog ]</span>
+        </div>
+        <h2 class="doc-heading">Soft delete &amp; recovery</h2>
+        <p class="doc-para">
+          Deleting a product soft-deletes it by default — it is hidden from all active views but remains in the database for 30 days. During this window you can restore it from <code>Settings → Trash</code>.
+        </p>
+        <p class="doc-para">
+          Permanent deletion removes the record and all associated batch and price history. This action cannot be undone.
+        </p>
+      </section>
+
+      <hr class="doc-divider" />
+
+      <section class="doc-section" id="purchase-create">
+        <p class="section-eyebrow">Purchase</p>
+        <h1 class="section-title">Create a Purchase Order</h1>
+        <div class="doc-image-block">
+          <span class="img-placeholder-label">[ New Purchase Order Form ]</span>
+        </div>
+        <h2 class="doc-heading">Raise a new PO</h2>
+        <p class="doc-para">
+          Go to <code>Purchase → New Order</code>. Select your supplier, add line items by scanning barcodes or searching product names, enter quantities and unit costs, and confirm. Stock levels update immediately on save.
+        </p>
+        <p class="doc-para">
+          GST is calculated automatically based on the product's HSN code. CGST and SGST are split for intra-state purchases; IGST applies for inter-state orders.
+        </p>
+      </section>
+
+      <hr class="doc-divider" />
+
+      <section class="doc-section" id="purchase-update">
+        <p class="section-eyebrow">Purchase</p>
+        <h1 class="section-title">Update a Purchase Order</h1>
+        <div class="doc-image-block">
+          <span class="img-placeholder-label">[ Edit Purchase Order ]</span>
+        </div>
+        <h2 class="doc-heading">Amending an order</h2>
+        <p class="doc-para">
+          Open the order from the purchase list and click <code>Edit</code>. You can adjust quantities, swap products, or update unit prices. If the order is already received, only the notes field is editable — create a credit note for quantity corrections.
+        </p>
+      </section>
+
+      <hr class="doc-divider" />
+
+      <section class="doc-section" id="purchase-search">
+        <p class="section-eyebrow">Purchase</p>
+        <h1 class="section-title">Search &amp; Filter Orders</h1>
+        <div class="doc-image-block">
+          <span class="img-placeholder-label">[ Purchase Orders List View ]</span>
+        </div>
+        <h2 class="doc-heading">Finding orders fast</h2>
+        <p class="doc-para">
+          Search by PO number, supplier name, or product. Filter by status (draft, confirmed, received, cancelled), date range, or supplier. Export filtered results to CSV for reconciliation with your accountant.
+        </p>
+      </section>
+
+      <hr class="doc-divider" />
+
+      <section class="doc-section" id="purchase-delete">
+        <p class="section-eyebrow">Purchase</p>
+        <h1 class="section-title">Cancel a Purchase Order</h1>
+        <div class="doc-image-block">
+          <span class="img-placeholder-label">[ Cancel Order Dialog ]</span>
+        </div>
+        <h2 class="doc-heading">Cancelling vs deleting</h2>
+        <p class="doc-para">
+          Draft orders can be hard-deleted. Confirmed or received orders can only be cancelled — this preserves the audit trail. Cancelling a received order will prompt you to create a supplier return to reverse stock movements.
+        </p>
+      </section>
+
+      <hr class="doc-divider" />
+
+      <section class="doc-section" id="suppliers-create">
+        <p class="section-eyebrow">Suppliers</p>
+        <h1 class="section-title">Add a Supplier</h1>
+        <div class="doc-image-block">
+          <span class="img-placeholder-label">[ New Supplier Form ]</span>
+        </div>
+        <h2 class="doc-heading">Supplier profile</h2>
+        <p class="doc-para">
+          Create a supplier record with name, GSTIN, contact number, email, and address. You can attach a payment terms template and a default markup percentage that pre-fills on every new purchase order with that supplier.
+        </p>
+      </section>
+
+      <hr class="doc-divider" />
+
+      <section class="doc-section" id="suppliers-update">
+        <p class="section-eyebrow">Suppliers</p>
+        <h1 class="section-title">Update Supplier Details</h1>
+        <div class="doc-image-block">
+          <span class="img-placeholder-label">[ Supplier Edit View ]</span>
+        </div>
+        <h2 class="doc-heading">Editing a supplier</h2>
+        <p class="doc-para">
+          All supplier fields are editable at any time. Changing the GSTIN triggers a re-validation check to ensure the format matches the Indian GST pattern. Historical purchase orders retain the GSTIN that was active at the time.
+        </p>
+      </section>
+
+      <hr class="doc-divider" />
+
+      <section class="doc-section" id="suppliers-search">
+        <p class="section-eyebrow">Suppliers</p>
+        <h1 class="section-title">Search Suppliers</h1>
+        <div class="doc-image-block">
+          <span class="img-placeholder-label">[ Supplier List ]</span>
+        </div>
+        <h2 class="doc-heading">Finding a supplier</h2>
+        <p class="doc-para">
+          Search by name, GSTIN, or phone number. Filter by city, active status, or whether they have open POs. Click any supplier to see their full order history and outstanding balance.
+        </p>
+      </section>
+
+      <hr class="doc-divider" />
+
+      <section class="doc-section" id="suppliers-delete">
+        <p class="section-eyebrow">Suppliers</p>
+        <h1 class="section-title">Delete a Supplier</h1>
+        <div class="doc-image-block">
+          <span class="img-placeholder-label">[ Delete Supplier Warning ]</span>
+        </div>
+        <h2 class="doc-heading">Before you delete</h2>
+        <p class="doc-para">
+          A supplier with linked purchase orders cannot be deleted until all associated orders are cancelled or reassigned. This prevents orphaned records and broken invoice links. Use <code>Merge</code> instead to consolidate duplicate suppliers without data loss.
+        </p>
+      </section>
+    </main>
+
+    <aside class="right-sidebar" id="rightSidebar">
+      <p class="toc-label">On This Page</p>
+      <a class="toc-link" data-target="installation">Get Started</a>
+      <a class="toc-link" data-target="products-search" style="padding-left:2px;">How To Setup</a>
+      <a class="toc-link" data-target="purchase-create" style="padding-left:2px;">How To Login</a>
+      <a class="toc-link" data-target="suppliers-create" style="padding-left:2px;">How To Use</a>
+
+      <div class="cta-card">
+        <div class="cta-preview">
+          <div class="cta-preview-inner">
+            <div class="cta-bar short"></div>
+            <div class="cta-bar long"></div>
+            <div class="cta-bar med"></div>
+            <div class="cta-bar short"></div>
+          </div>
+        </div>
+        <div class="cta-body">
+          <p style="font-size:0.78rem;color:#6b7280;margin-bottom:2px;">Ready to go offline?</p>
+          <p style="font-size:0.82rem;font-weight:600;color:#111;">Get the desktop app for full local POS features.</p>
+          <a href="home.html" class="cta-btn">Get Desktop App Now</a>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- Search Modal -->
+  <div class="search-overlay" id="searchOverlay">
+    <div class="search-modal">
+      <div class="search-input-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input class="search-input" id="searchInput" type="text" placeholder="Search docs..." autofocus />
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <script>
+    gsap.registerPlugin(ScrollToPlugin, ScrollTrigger);
+
+    // ── 0. Custom cursor ────────────────────────────────
+    const cursor = document.getElementById("customCursor");
+
+    document.addEventListener("mousemove", (e) => {
+      gsap.to(cursor, {
+        x: e.clientX,
+        y: e.clientY,
+        duration: 0.12,
+        ease: "power2.out",
+        overwrite: "auto"
+      });
+    });
+
+    const cursorNav = document.getElementById("cursorNav");
+    const cursorExpand = document.getElementById("cursorExpand");
+
+    function showCursor(type) {
+      cursorNav.style.display = type === "nav" ? "" : "none";
+      cursorExpand.style.display = type === "expand" ? "" : "none";
+      gsap.to(cursor, {
+        scale: 1, opacity: 1,
+        duration: 0.35, ease: "back.out(1.7)", overwrite: "auto"
+      });
+    }
+
+    function hideCursor() {
+      gsap.to(cursor, {
+        scale: 0.4, opacity: 0,
+        duration: 0.25, ease: "power2.in", overwrite: "auto"
+      });
+    }
+
+    document.querySelectorAll(".doc-image-block").forEach((block) => {
+      block.addEventListener("mouseenter", () => showCursor("expand"));
+      block.addEventListener("mouseleave", hideCursor);
+    });
+
+    // ── 1. Navbar entrance ──────────────────────────────
+    gsap.from("#topnav", {
+      y: -60, opacity: 0, duration: 0.7, ease: "power3.out"
+    });
+
+    gsap.from(".nav-link-wrap", {
+      x: -20, opacity: 0, duration: 0.5, ease: "power2.out",
+      stagger: 0.05, delay: 0.3
+    });
+
+    gsap.from("#rightSidebar", {
+      x: 30, opacity: 0, duration: 0.7, ease: "power3.out", delay: 0.4
+    });
+
+    document.querySelectorAll(".doc-section").forEach((section) => {
+      gsap.to(section, {
+        opacity: 1,
+        y: 0,
+        duration: 0.65,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: section,
+          start: "top 88%",
+          toggleActions: "play none none none"
+        }
+      });
+
+      const imgBlock = section.querySelector(".doc-image-block");
+      if (imgBlock) {
+        gsap.from(imgBlock, {
+          scale: 0.97, opacity: 0, duration: 0.55, ease: "power2.out",
+          scrollTrigger: {
+            trigger: imgBlock,
+            start: "top 90%",
+            toggleActions: "play none none none"
+          }
+        });
+      }
+    });
+
+    function scrollToSection(targetId) {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      gsap.to(window, {
+        scrollTo: { y: el, offsetY: 90 },
+        duration: 0.75,
+        ease: "power3.inOut"
+      });
+    }
+
+    document.querySelectorAll(".toc-link[data-target]").forEach(a => {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        scrollToSection(a.dataset.target);
+      });
+    });
+
+    const sections = document.querySelectorAll(".doc-section[id]");
+    const navLinks = document.querySelectorAll(".nav-link[data-target]");
+    let currentActiveId = "";
+    let navClicking = false;
+
+    function scrollActiveToCenter() {
+      const active = document.querySelector(".nav-link.active");
+      const leftNav = document.getElementById("leftNav");
+      if (!active || !leftNav) return;
+      const containerRect = leftNav.getBoundingClientRect();
+      const activeRect = active.getBoundingClientRect();
+      const offset = activeRect.top - containerRect.top - (containerRect.height / 2) + (activeRect.height / 2);
+      gsap.to(leftNav, {
+        scrollTo: { y: leftNav.scrollTop + offset },
+        duration: 0.5,
+        ease: "power2.out",
+        overwrite: "auto"
+      });
+    }
+
+    function updateActiveLink() {
+      if (navClicking) return;
+      let current = "";
+      sections.forEach(sec => {
+        const rect = sec.getBoundingClientRect();
+        if (rect.top <= 120) current = sec.id;
+      });
+      if (current === currentActiveId) return;
+      currentActiveId = current;
+      navLinks.forEach(link => {
+        link.classList.remove("active");
+        if (link.dataset.target === current) link.classList.add("active");
+      });
+      scrollActiveToCenter();
+    }
+
+    let scrollTick, idleTimer;
+    window.addEventListener("scroll", () => {
+      cancelAnimationFrame(scrollTick);
+      scrollTick = requestAnimationFrame(() => {
+        updateActiveLink();
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+          if (!navClicking) scrollActiveToCenter();
+        }, 2500);
+      });
+    }, { passive: true });
+
+    // Click handler with flag to avoid conflict
+    document.querySelectorAll(".nav-link[data-target]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-link").forEach(l => l.classList.remove("active"));
+        btn.classList.add("active");
+        currentActiveId = btn.dataset.target;
+        navClicking = true;
+        scrollToSection(btn.dataset.target);
+        // Let the page scroll settle, then re-enable scroll-driven nav centering
+        setTimeout(() => { navClicking = false; scrollActiveToCenter(); }, 800);
+      });
+    });
+
+    updateActiveLink();
+
+    gsap.to(".cta-btn", {
+      boxShadow: "0 0 0 6px rgba(22,163,74,0.12)",
+      duration: 1.2,
+      repeat: -1,
+      yoyo: true,
+      ease: "sine.inOut"
+    });
+
+    gsap.from(".nav-section-label", {
+      opacity: 0, duration: 0.6,
+      stagger: 0.08, delay: 0.5
+    });
+
+    // ── Search Modal (Ctrl+K) ──
+    const searchOverlay = document.getElementById("searchOverlay");
+    const searchInput = document.getElementById("searchInput");
+    const searchResults = document.getElementById("searchResults");
+
+    const searchItems = [
+      { label: "Installation", section: "Get Started", target: "installation" },
+      { label: "Create Product", section: "Products", target: "products-create" },
+      { label: "Update Product", section: "Products", target: "products-update" },
+      { label: "Search & Filters", section: "Products", target: "products-search" },
+      { label: "Delete Product", section: "Products", target: "products-delete" },
+      { label: "Create Purchase", section: "Purchase", target: "purchase-create" },
+      { label: "Update Purchase", section: "Purchase", target: "purchase-update" },
+      { label: "Search Orders", section: "Purchase", target: "purchase-search" },
+      { label: "Cancel Order", section: "Purchase", target: "purchase-delete" },
+      { label: "Add Supplier", section: "Suppliers", target: "suppliers-create" },
+      { label: "Update Supplier", section: "Suppliers", target: "suppliers-update" },
+      { label: "Search Suppliers", section: "Suppliers", target: "suppliers-search" },
+      { label: "Delete Supplier", section: "Suppliers", target: "suppliers-delete" },
+    ];
+
+    function renderSearch(query) {
+      const q = query.toLowerCase().trim();
+      const filtered = q ? searchItems.filter(i =>
+        i.label.toLowerCase().includes(q) || i.section.toLowerCase().includes(q)
+      ) : searchItems;
+      searchResults.innerHTML = filtered.map((item, idx) => `
+        <div class="search-item${idx === 0 ? ' highlighted' : ''}" data-target="${item.target}">
+          <div class="search-item-left">
+            <span class="section-tag">${item.section}</span>
+            <span>${item.label}</span>
+          </div>
+          <kbd>↵</kbd>
+        </div>
+      `).join("");
+    }
+
+    function openSearch() {
+      searchOverlay.classList.add("open");
+      setTimeout(() => searchInput.focus(), 100);
+      renderSearch("");
+    }
+
+    function closeSearch() {
+      searchOverlay.classList.remove("open");
+      searchInput.blur();
+    }
+
+    function navigateToSearch(target) {
+      closeSearch();
+      const btn = document.querySelector(`.nav-link[data-target="${target}"]`);
+      if (btn) btn.click();
+    }
+
+    document.querySelector(".kbd-badge").addEventListener("click", openSearch);
+    searchOverlay.addEventListener("click", (e) => {
+      if (e.target === searchOverlay) closeSearch();
+    });
+
+    searchInput.addEventListener("input", () => renderSearch(searchInput.value));
+
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeSearch();
+      if (e.key === "Enter") {
+        const highlighted = searchResults.querySelector(".search-item.highlighted");
+        if (highlighted) navigateToSearch(highlighted.dataset.target);
+      }
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const items = [...searchResults.querySelectorAll(".search-item")];
+        const curIdx = items.findIndex(el => el.classList.contains("highlighted"));
+        let nextIdx;
+        if (e.key === "ArrowDown") nextIdx = Math.min(curIdx + 1, items.length - 1);
+        else nextIdx = Math.max(curIdx - 1, 0);
+        items.forEach(el => el.classList.remove("highlighted"));
+        items[nextIdx]?.classList.add("highlighted");
+        items[nextIdx]?.scrollIntoView({ block: "nearest" });
+      }
+    });
+
+    // Keyboard shortcut
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "k") {
+        e.preventDefault();
+        searchOverlay.classList.contains("open") ? closeSearch() : openSearch();
+      }
+    });
+
+    // Click search result
+    searchResults.addEventListener("click", (e) => {
+      const item = e.target.closest(".search-item");
+      if (item) navigateToSearch(item.dataset.target);
+    });
+
+    // ── Hamburger toggle ──
+    const hamburger = document.getElementById("hamburger");
+    const navbar = document.getElementById("topnav");
+    if (hamburger && navbar) {
+      hamburger.addEventListener("click", () => {
+        const isOpen = navbar.classList.contains("open");
+        const items = navbar.querySelectorAll(".mobile-nav > a");
+        if (!isOpen) {
+          navbar.classList.add("open");
+          gsap.fromTo(items,
+            { y: -8, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.3, stagger: 0.03, ease: "power2.out", clearProps: "y" }
+          );
+        } else {
+          gsap.to(items, {
+            y: -6, opacity: 0, duration: 0.15, stagger: 0.01, ease: "power2.in",
+            onComplete: () => navbar.classList.remove("open")
+          });
+        }
+      });
+
+      document.querySelectorAll("#mobileNav a").forEach(link => {
+        link.addEventListener("click", () => {
+          const target = link.dataset.target;
+          if (target) {
+            scrollToSection(target);
+          }
+          gsap.to(navbar.querySelectorAll(".mobile-nav > a"), {
+            y: -6, opacity: 0, duration: 0.1, ease: "power2.in",
+            onComplete: () => navbar.classList.remove("open")
+          });
+        });
+      });
+    }
+  </script>
+
+</body>
+</html>

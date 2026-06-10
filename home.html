@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>vSaas — Pharmacy POS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #ffffff;
+      color: #111111;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+
+    /* ── Navbar ── */
+    .navbar {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 35%;
+      background: rgba(245,245,245,0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #e5e7eb;
+      border-radius: 999px;
+      padding: 13px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    .navbar-brand {
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: #111;
+      letter-spacing: -0.5px;
+    }
+
+    .hamburger {
+      display: none;
+      width: 28px;
+      height: 28px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #111;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .navbar-links { display: flex; align-items: center; gap: 16px; }
+
+    .mobile-nav { display: none; }
+
+    .navbar-link {
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: #555;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .navbar-link:hover { color: #111; }
+    .navbar-link.active-green { color: #16a34a; }
+
+    .kbd-badge {
+      font-size: 0.9rem;
+      background: #e5e7eb;
+      color: #444;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .kbd-badge:hover { background: #d1d5db; }
+
+    /* ── Hero ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 120px 0 80px;
+      text-align: center;
+      position: relative;
+    }
+
+    .hero-title {
+      font-size: clamp(3rem, 8vw, 8rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      margin-bottom: 24px;
+      padding: 0 24px;
+    }
+
+    .hero-title .highlight {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-image-grid {
+      display: grid;
+      justify-content: center;
+      grid-template-columns: 1.6fr 1fr 1fr;
+      grid-template-rows: auto auto auto;
+      gap: 12px;
+      width: 100%;
+      max-width: 1000px;
+      margin-bottom: 40px;
+    }
+
+    .hero-image-grid .main {
+      grid-row: 1 / 3;
+      aspect-ratio: 7 / 4;
+      background: #111;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-image-grid .long {
+      grid-row: 1 / 3;
+      aspect-ratio: 4 / 4;
+      background: #1a1a1a;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-image-grid .sq {
+      aspect-ratio: 1 / 1;
+      background: #222;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-image-grid .sq-top {
+      background: #2a2a2a;
+    }
+
+    .grid-placeholder-label {
+      color: #555;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-align: center;
+      padding: 4px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 0 24px;
+    }
+
+    .btn-primary {
+      background: #16a34a;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 14px 32px;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary:hover {
+      background: #15803d;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: #f5f5f5;
+      color: #111;
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 14px 32px;
+      border-radius: 999px;
+      text-decoration: none;
+      border: 1px solid #e5e7eb;
+      transition: background 0.2s, transform 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-secondary:hover {
+      background: #e5e7eb;
+      transform: translateY(-2px);
+    }
+
+    .hero-grid-bg {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .hero-grid-bg::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 800px;
+      height: 800px;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(22,163,74,0.06) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    /* ── Features ── */
+    .features {
+      padding: 100px 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .features-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .features-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #16a34a;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    .features-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .feature-card {
+      border: 1px solid #f0f0f0;
+      border-radius: 16px;
+      padding: 32px 28px;
+      transition: border-color 0.2s, transform 0.2s;
+      opacity: 0;
+      transform: translateY(24px);
+    }
+
+    .feature-card:hover {
+      border-color: #16a34a;
+      transform: translateY(-4px);
+    }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #f0fdf4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      color: #16a34a;
+    }
+
+    .feature-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .feature-card p {
+      font-size: 0.9rem;
+      color: #6b7280;
+      line-height: 1.6;
+    }
+
+    /* ── Stats ── */
+    .stats {
+      padding: 80px 24px 100px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 32px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 3rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: #16a34a;
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+    /* ── CTA Section ── */
+    .cta-section {
+      padding: 100px 24px;
+      text-align: center;
+      background: #f8faf8;
+    }
+
+    .cta-section h2 {
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+
+    .cta-section p {
+      font-size: 1.05rem;
+      color: #6b7280;
+      max-width: 480px;
+      margin: 0 auto 32px;
+      line-height: 1.7;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      padding: 32px 24px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #9ca3af;
+      border-top: 1px solid #f0f0f0;
+    }
+
+    @media (max-width: 768px) {
+      .navbar {
+        width: 92%;
+        padding: 10px 16px;
+        flex-direction: row;
+        flex-wrap: wrap;
+        border-radius: 999px;
+      }
+      .navbar.open { border-radius: 24px; }
+      .navbar .navbar-brand { order: 1; }
+      .navbar .hamburger { order: 2; }
+      .navbar .navbar-links { display: none !important; }
+      .navbar .mobile-nav {
+        display: none;
+        order: 3;
+        width: 100%;
+        flex-direction: column;
+        gap: 2px;
+        padding: 12px 0 8px;
+        margin-top: 8px;
+        border-top: 1px solid #e5e7eb;
+        max-height: calc(100dvh - 100px);
+        overflow-y: auto;
+      }
+      .navbar.open .mobile-nav { display: flex; }
+      .mobile-nav-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #9ca3af;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 0 0 4px;
+      }
+      .navbar-link { font-size: 1.1rem; font-weight: 800; padding: 10px 0; width: 100%; }
+      .navbar-brand { font-size: 1.1rem; }
+      .hamburger { display: block; }
+      .kbd-badge { display: none; }
+      .hero { padding: 100px 0 60px; }
+      .hero-title { font-size: clamp(2rem, 10vw, 3rem); padding: 0 16px; }
+      .hero-image-grid {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto auto auto;
+        max-width: 100%;
+        padding: 0 16px;
+      }
+      .hero-image-grid .main { grid-column: 1 / 3; aspect-ratio: 16/9; }
+      .hero-image-grid .long { grid-column: 1 / 2; grid-row: auto; aspect-ratio: 1/1; }
+      .hero-image-grid .sq { aspect-ratio: 1/1; }
+      .hero-image-grid .sq-top { grid-column: 2 / 3; }
+      .features { padding: 60px 16px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .stats { padding: 60px 16px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
+      .stat-number { font-size: 2.2rem; }
+      .cta-section { padding: 60px 16px; }
+      .cta-section h2 { font-size: 1.6rem; }
+      .hero-actions { flex-direction: column; align-items: center; padding: 0 16px; }
+      .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="topnav">
+    <span class="navbar-brand">vSaas</span>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M3 12H21M3 6H21M9 18H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <div class="navbar-links" id="navLinks">
+      <a href="home.html" class="navbar-link active-green">Home</a>
+      <a href="#" class="navbar-link">Pricing</a>
+      <a href="index.html" class="navbar-link">Docs</a>
+      <span class="kbd-badge">Ctrl+K</span>
+    </div>
+    <div class="mobile-nav" id="mobileNav">
+      <p class="mobile-nav-label">Menu</p>
+      <a href="home.html" class="navbar-link active-green">Home</a>
+      <a href="#" class="navbar-link">Pricing</a>
+      <a href="index.html" class="navbar-link">Docs</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-grid-bg"></div>
+
+    <h1 class="hero-title">
+      Pharmacy POS <span class="highlight">built for speed</span>
+    </h1>
+
+    <div class="hero-image-grid">
+      <div class="main"><span class="grid-placeholder-label">Main</span></div>
+      <div class="long"><span class="grid-placeholder-label">Long</span></div>
+      <div class="sq sq-top"><span class="grid-placeholder-label">Sq</span></div>
+      <div class="sq"><span class="grid-placeholder-label">Sq</span></div>
+    </div>
+
+    <div class="hero-actions">
+      <a href="index.html" class="btn-primary">
+        Get Started
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a href="#" class="btn-secondary">
+        Watch Demo
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features" id="features">
+    <div class="features-header">
+      <p class="features-label">Features</p>
+      <h2 class="features-title">Everything your pharmacy needs</h2>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+        </div>
+        <h3>Inventory Management</h3>
+        <p>Track stock levels, expiry dates, and batch numbers in real time. Get low-stock alerts before you run out.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </div>
+        <h3>GST Billing</h3>
+        <p>Auto-calculate CGST, SGST, and IGST based on HSN codes. Generate e-invoices compliant with Indian tax laws.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <h3>Offline First</h3>
+        <p>Works without internet. Syncs automatically when you're back online. Your data never leaves your device.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3>Supplier Management</h3>
+        <p>Manage suppliers, purchase orders, and return requests. Track outstanding balances and order history.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <h3>Barcode Scanning</h3>
+        <p>Scan barcodes to add products instantly. Supports all common barcode formats used in Indian pharma.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/><path d="M21 3v6h-6"/></svg>
+        </div>
+        <h3>Real-time Sync</h3>
+        <p>Multi-device syncing with conflict resolution. Share data across counters, back-office, and warehouse.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="stats">
+    <div class="stats-grid">
+      <div class="stat-wrap">
+        <p class="stat-number" id="stat1">500+</p>
+        <p class="stat-label">Pharmacies onboarded</p>
+      </div>
+      <div class="stat-wrap">
+        <p class="stat-number" id="stat2">50K+</p>
+        <p class="stat-label">Products managed</p>
+      </div>
+      <div class="stat-wrap">
+        <p class="stat-number" id="stat3">99.9%</p>
+        <p class="stat-label">Uptime</p>
+      </div>
+      <div class="stat-wrap">
+        <p class="stat-number" id="stat4">24/7</p>
+        <p class="stat-label">Support</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <h2>Ready to go offline?</h2>
+    <p>Get the desktop app for full local POS features. No internet required, no data worries.</p>
+    <a href="index.html" class="btn-primary">
+      View Documentation
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    &copy; 2026 vSaas. All rights reserved.
+  </footer>
+
+  <script>
+    gsap.registerPlugin(ScrollToPlugin, ScrollTrigger);
+
+    // Navbar entrance
+    gsap.from("#topnav", {
+      y: -60, opacity: 0, duration: 0.7, ease: "power3.out"
+    });
+
+    // Hero entrance
+    gsap.from(".hero-title", {
+      y: 30, opacity: 0, duration: 0.6, ease: "power2.out", delay: 0.45
+    });
+
+    // Image grid stagger
+    gsap.from(".hero-image-grid > div", {
+      y: 40, opacity: 0, scale: 0.95, duration: 0.7, ease: "power3.out",
+      stagger: 0.1, delay: 0.6
+    });
+
+    gsap.from(".hero-actions", {
+      y: 20, opacity: 0, duration: 0.5, ease: "power2.out", delay: 0.75
+    });
+
+    // Feature cards stagger in
+    gsap.from(".feature-card", {
+      y: 30, opacity: 0, duration: 0.6, ease: "power2.out",
+      stagger: 0.08,
+      scrollTrigger: {
+        trigger: ".features-grid",
+        start: "top 85%",
+        toggleActions: "play none none none"
+      }
+    });
+
+    // Stats counter animation
+    gsap.from(".stat-number", {
+      y: 20, opacity: 0, duration: 0.5, ease: "power2.out",
+      stagger: 0.1,
+      scrollTrigger: {
+        trigger: ".stats",
+        start: "top 85%",
+        toggleActions: "play none none none"
+      }
+    });
+
+    // CTA entrance
+    gsap.from(".cta-section h2", {
+      y: 20, opacity: 0, duration: 0.5, ease: "power2.out",
+      scrollTrigger: {
+        trigger: ".cta-section",
+        start: "top 88%",
+        toggleActions: "play none none none"
+      }
+    });
+    gsap.from(".cta-section p", {
+      y: 15, opacity: 0, duration: 0.4, ease: "power2.out", delay: 0.15,
+      scrollTrigger: {
+        trigger: ".cta-section",
+        start: "top 88%",
+        toggleActions: "play none none none"
+      }
+    });
+    gsap.from(".cta-section .btn-primary", {
+      y: 15, opacity: 0, duration: 0.4, ease: "power2.out", delay: 0.3,
+      scrollTrigger: {
+        trigger: ".cta-section",
+        start: "top 88%",
+        toggleActions: "play none none none"
+      }
+    });
+
+    // ── Hamburger toggle ──
+    const hamburger = document.getElementById("hamburger");
+    const navbar = document.getElementById("topnav");
+    if (hamburger && navbar) {
+      hamburger.addEventListener("click", () => {
+        const isOpen = navbar.classList.contains("open");
+        const items = navbar.querySelectorAll(".mobile-nav > a");
+        if (!isOpen) {
+          navbar.classList.add("open");
+          gsap.fromTo(items,
+            { y: -8, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.3, stagger: 0.05, ease: "power2.out", clearProps: "y" }
+          );
+        } else {
+          gsap.to(items, {
+            y: -6, opacity: 0, duration: 0.15, stagger: 0.02, ease: "power2.in",
+            onComplete: () => navbar.classList.remove("open")
+          });
+        }
+      });
+      document.querySelectorAll("#mobileNav a").forEach(link => {
+        link.addEventListener("click", () => {
+          gsap.to(navbar.querySelectorAll(".mobile-nav > a"), {
+            y: -6, opacity: 0, duration: 0.1, ease: "power2.in",
+            onComplete: () => navbar.classList.remove("open")
+          });
+        });
+      });
+    }
+  </script>
+
+</body>
+</html>
